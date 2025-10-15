@@ -1,0 +1,280 @@
+import React, { useState } from "react";
+export default function StudyAdvisorApp() {
+  const [email, setEmail] = useState("");
+  const [query, setQuery] = useState("");
+  const [notes, setNotes] = useState([]);
+  const [planner, setPlanner] = useState([
+    { id: 1, task: "Read Chapter 1: Mechanics", date: "2025-10-20", done: false },
+    { id: 2, task: "Practice C questions", date: "2025-10-21", done: false },
+  ]);
+  const [activeFeature, setActiveFeature] = useState("planner");
+
+  function handleSubscribe(e) {
+    e.preventDefault();
+    // placeholder: integrate with your mailing/backend
+    alert(`Thanks! We'll send study tips to ${email}`);
+    setEmail("");
+  }
+
+  function handleAddNote() {
+    if (!query.trim()) return;
+    setNotes((p) => [{ id: Date.now(), text: query }, ...p]);
+    setQuery("");
+  }
+
+  function toggleTaskDone(id) {
+    setPlanner((p) => p.map(t => t.id === id ? { ...t, done: !t.done } : t));
+  }
+
+  function addTask() {
+    const text = prompt("New task (e.g. \"Finish assignment\"):");
+    const date = prompt("Due date (YYYY-MM-DD):");
+    if (!text || !date) return;
+    setPlanner((p) => [{ id: Date.now(), task: text, date, done: false }, ...p]);
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-white to-slate-50 text-slate-900">
+      <header className="max-w-6xl mx-auto p-6 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">SA</div>
+          <div>
+            <h1 className="text-lg font-semibold">Study Advisor</h1>
+            <p className="text-xs text-slate-500">All-in-one study companion</p>
+          </div>
+        </div>
+        <nav className="hidden md:flex gap-6 items-center text-sm text-slate-700">
+          <button onClick={() => setActiveFeature("planner")} className={`py-1 px-3 rounded ${activeFeature==="planner"?"bg-indigo-50":"hover:bg-slate-100"}`}>Planner</button>
+          <button onClick={() => setActiveFeature("notes")} className={`py-1 px-3 rounded ${activeFeature==="notes"?"bg-indigo-50":"hover:bg-slate-100"}`}>Notes</button>
+          <button onClick={() => setActiveFeature("resources")} className={`py-1 px-3 rounded ${activeFeature==="resources"?"bg-indigo-50":"hover:bg-slate-100"}`}>Resources</button>
+          <button onClick={() => setActiveFeature("ai")} className={`py-1 px-3 rounded ${activeFeature==="ai"?"bg-indigo-50":"hover:bg-slate-100"}`}>AI Tutor</button>
+          <a href="#signup" className="bg-indigo-600 text-white px-3 py-2 rounded-lg text-sm">Get started</a>
+        </nav>
+      </header>
+
+      <main className="max-w-6xl mx-auto p-6">
+        {/* Hero */}
+        <section className="grid gap-6 md:grid-cols-2 items-center my-6">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-extrabold leading-tight">Study smarter, not harder — your personal study companion</h2>
+            <p className="mt-4 text-slate-600">Planner, note-taking, curated resources, productivity timers, and an AI tutor — all in one place. Designed for students who want structure and results.</p>
+
+            <div className="mt-6 flex flex-col sm:flex-row gap-3">
+              <a href="#planner" className="inline-flex items-center justify-center px-5 py-3 bg-indigo-600 text-white rounded-lg shadow">Open Planner</a>
+              <a href="#features" className="inline-flex items-center justify-center px-5 py-3 border rounded-lg text-slate-700">Explore features</a>
+            </div>
+
+            <form id="signup" onSubmit={handleSubscribe} className="mt-6 flex max-w-md gap-2">
+              <input type="email" required placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} className="flex-1 border p-3 rounded-lg" />
+              <button className="bg-indigo-600 text-white px-4 py-3 rounded-lg">Subscribe</button>
+            </form>
+
+            <div className="mt-6 text-sm text-slate-500">
+              <strong>Built for:</strong> high-school & college students, self-learners, exam preppers.
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-6">
+            <h3 className="font-semibold">Quick tools</h3>
+            <ul className="mt-4 grid grid-cols-2 gap-4">
+              <li className="p-3 border rounded">Study Planner</li>
+              <li className="p-3 border rounded">Notes & Highlights</li>
+              <li className="p-3 border rounded">Resource Library</li>
+              <li className="p-3 border rounded">AI Tutor (Q&A)</li>
+            </ul>
+
+            <div className="mt-6">
+              <h4 className="text-sm text-slate-500">Daily focus</h4>
+              <div className="mt-2 flex items-center justify-between">
+                <div>
+                  <div className="text-2xl font-bold">4</div>
+                  <div className="text-xs text-slate-500">tasks due today</div>
+                </div>
+                <button onClick={() => addTask()} className="px-3 py-2 border rounded">+ Add</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Features */}
+        <section id="features" className="my-8">
+          <h3 className="text-2xl font-semibold">Core features</h3>
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            <FeatureCard title="Study Planner" desc="Create schedules, split large tasks into steps, set deadlines and track progress." />
+            <FeatureCard title="Notes & Quick Snippets" desc="Take structured notes, tag them, and search instantly." />
+            <FeatureCard title="AI Tutor" desc="Ask quick questions, get explanations, and step-by-step solutions (integrate your preferred LLM)." />
+            <FeatureCard title="Resource Library" desc="Bookmark videos, PDFs, and cheat-sheets in one organized place." />
+            <FeatureCard title="Pomodoro Timer" desc="Built-in focus timer to help enforce short sprints and breaks." />
+            <FeatureCard title="Performance Insights" desc="Weekly summaries: time spent, weak topics, and suggested next steps." />
+          </div>
+        </section>
+
+        {/* Interactive panel */}
+        <section className="my-8 grid md:grid-cols-3 gap-6">
+          <div className="md:col-span-2 bg-white p-6 rounded-2xl shadow">
+            <div className="flex items-center justify-between">
+              <h4 className="font-semibold">Workspace</h4>
+              <div className="text-sm text-slate-500">Switch: <strong className="ml-2">{activeFeature}</strong></div>
+            </div>
+
+            <div className="mt-4">
+              {activeFeature === "planner" && (
+                <PlannerView planner={planner} onToggle={toggleTaskDone} onAdd={addTask} />
+              )}
+
+              {activeFeature === "notes" && (
+                <NotesView notes={notes} query={query} setQuery={setQuery} onAddNote={handleAddNote} />
+              )}
+
+              {activeFeature === "resources" && (
+                <ResourcesView />
+              )}
+
+              {activeFeature === "ai" && (
+                <AITutorMock />
+              )}
+            </div>
+          </div>
+
+          <aside className="bg-white p-6 rounded-2xl shadow">
+            <h5 className="font-semibold">Study tips</h5>
+            <ul className="mt-3 text-sm text-slate-600 space-y-2">
+              <li>1. Start with a weekly plan and break topics into 25–50 minute blocks.</li>
+              <li>2. Active recall is more effective than rereading.</li>
+              <li>3. Space repetition: revisit notes after 1, 3, and 7 days.</li>
+            </ul>
+
+            <div className="mt-4">
+              <h6 className="text-sm font-medium">Shortcuts</h6>
+              <div className="mt-2 flex flex-col gap-2">
+                <button onClick={() => setActiveFeature("planner")} className="py-2 px-3 border rounded text-sm">Open Planner</button>
+                <button onClick={() => setActiveFeature("notes")} className="py-2 px-3 border rounded text-sm">Open Notes</button>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        {/* Footer CTA */}
+        <section className="my-12 bg-indigo-600 text-white rounded-2xl p-8 grid md:grid-cols-2 gap-6 items-center">
+          <div>
+            <h3 className="text-2xl font-bold">Ready to transform your study routine?</h3>
+            <p className="mt-2 text-indigo-100">Sign up for curated study plans, weekly guides, and smart reminders.</p>
+          </div>
+          <form onSubmit={handleSubscribe} className="flex gap-2">
+            <input value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="Email address" className="flex-1 rounded-lg p-3 text-slate-900" />
+            <button className="bg-white text-indigo-700 px-5 rounded-lg">Join</button>
+          </form>
+        </section>
+      </main>
+
+      <footer className="py-8 text-center text-sm text-slate-500">
+        © {new Date().getFullYear()} Study Advisor — Built with ❤️ for learners.
+      </footer>
+    </div>
+  );
+}
+
+function FeatureCard({ title, desc }){
+  return (
+    <div className="bg-white p-4 rounded-lg shadow min-h-[120px]">
+      <h4 className="font-semibold">{title}</h4>
+      <p className="mt-2 text-sm text-slate-600">{desc}</p>
+    </div>
+  );
+}
+
+function PlannerView({ planner, onToggle, onAdd }){
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <h5 className="font-semibold">Planner</h5>
+        <div className="flex gap-2">
+          <button onClick={onAdd} className="px-3 py-1 border rounded">+ Task</button>
+        </div>
+      </div>
+      <ul className="space-y-3">
+        {planner.map(item => (
+          <li key={item.id} className="p-3 border rounded flex items-center justify-between">
+            <div>
+              <div className={`${item.done ? 'line-through text-slate-400' : ''} font-medium`}>{item.task}</div>
+              <div className="text-xs text-slate-500">Due: {item.date}</div>
+            </div>
+            <div>
+              <button onClick={() => onToggle(item.id)} className="px-3 py-1 rounded border">{item.done ? 'Undo' : 'Done'}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function NotesView({ notes, query, setQuery, onAddNote }){
+  return (
+    <div>
+      <div className="flex gap-2 mb-4">
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Jot a quick note or question" className="flex-1 p-3 border rounded" />
+        <button onClick={onAddNote} className="px-3 py-2 bg-indigo-600 text-white rounded-lg">Add</button>
+      </div>
+
+      {notes.length === 0 ? (
+        <div className="text-sm text-slate-500">No notes yet — try jotting down a formula, idea, or question.</div>
+      ) : (
+        <ul className="space-y-3">
+          {notes.map(n => (
+            <li key={n.id} className="p-3 border rounded">{n.text}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function ResourcesView(){
+  const sample = [
+    { id: 1, title: 'Calculus: Top 10 Tricks (PDF)', type: 'PDF' },
+    { id: 2, title: 'C Programming: Common pitfalls (Video)', type: 'Video' },
+    { id: 3, title: 'Physics cheat-sheet (Image)', type: 'Image' },
+  ];
+  return (
+    <div>
+      <h5 className="font-semibold">Resource Library</h5>
+      <ul className="mt-3 space-y-2 text-sm">
+        {sample.map(r => (
+          <li key={r.id} className="p-2 border rounded flex items-center justify-between">
+            <div>
+              <div className="font-medium">{r.title}</div>
+              <div className="text-xs text-slate-500">{r.type}</div>
+            </div>
+            <div className="flex gap-2">
+              <button className="px-2 py-1 border rounded text-xs">Open</button>
+              <button className="px-2 py-1 border rounded text-xs">Save</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function AITutorMock(){
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState(null);
+  function ask(){
+    if(!question.trim()) return;
+    // Mock behaviour — replace with real API call to LLM/backend
+    setAnswer(`(sample answer) Explanation for: \"${question}\" — try integrating OpenAI / your preferred LLM for full answers.`);
+  }
+  return (
+    <div>
+      <h5 className="font-semibold">AI Tutor (mock)</h5>
+      <div className="mt-3 flex gap-2">
+        <input value={question} onChange={(e)=>setQuestion(e.target.value)} placeholder="Ask a study question (e.g. 'Explain KCL')" className="flex-1 p-3 border rounded" />
+        <button onClick={ask} className="px-3 py-2 bg-indigo-600 text-white rounded-lg">Ask</button>
+      </div>
+      {answer && (
+        <div className="mt-4 p-3 bg-slate-50 rounded">{answer}</div>
+      )}
+    </div>
+  );
+}
